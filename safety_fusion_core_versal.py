@@ -40,15 +40,18 @@ def simulate_vehicle_dynamics():
     In a real Versal, this would come from the CAN-FD controller.
     """
     steering_rate = random.uniform(-5.0, 5.0)
-    pedal_input = 0.5 # Normalized
+    pedal_input = random.uniform(0.3, 0.7) # Normalized normal driving
     input_status = "NORMAL"
 
-    # Simulate erratic steering
+    # Simulate erratic steering OR pedal
     if random.random() < 0.05:
-        steering_rate = random.choice([-20.0, 20.0]) # Jerk
+        if random.random() > 0.5:
+            steering_rate = random.choice([-20.0, 20.0]) # Jerk
+        else:
+            pedal_input = random.choice([0.0, 1.0]) # Abruptly off/on pedal
         input_status = "ERRATIC"
         
-    # Simulate no input (e.g., hands off wheel)
+    # Simulate no input (e.g., hands off wheel, foot off pedal)
     if random.random() < 0.02:
         steering_rate = 0.0
         pedal_input = 0.0
@@ -165,7 +168,7 @@ def main():
                         print("  [Sensor Data]")
                         print(f"    [Vision]: PERCLOS={vision_data.get('perclos', 0):.2f}, Yawn={vision_data.get('yawn_freq', 0)}, Gaze={vision_data.get('head_pose', 'N/A')}")
                         print(f"    [Physio]: HRV_Status={physio_data['hrv_status']}")
-                        print(f"    [Vehicle]: Steering_Status={vehicle_data['input_status']}")
+                        print(f"    [Vehicle]: Status={vehicle_data['input_status']}, Pedal={vehicle_data['pedal_input']:.2f}, Steering={vehicle_data['steering_rate']:.2f}")
                         print("\n")
 
 
